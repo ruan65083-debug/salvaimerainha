@@ -1,0 +1,26 @@
+try {
+    const url = 'https://api.blackcatpagamentos.com/v1/transactions';
+    const publicKey = 'PUBLIC_KEY';
+    const secretKey = 'SECRET_KEY';
+    const auth = 'Basic ' + Buffer.from(publicKey + ':' + secretKey).toString('base64');
+
+    const payload = {
+      amount: 100,
+      paymentMethod: 'pix',
+      // Valores do payload aqui...
+    };
+
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        Authorization: auth,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
+
+    const data = await response.json();
+    console.log(data);
+  } catch (error) {
+    console.error('Erro na requisição:', error);
+  }

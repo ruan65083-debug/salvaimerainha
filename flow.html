@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pedido — Fluxo de Compra</title>
+  <style>
+    body{font-family:Arial,Helvetica,sans-serif;margin:0;padding:20px;background:#f7f7f7}
+    .container{max-width:760px;margin:20px auto;background:#fff;padding:20px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+    h1{font-size:18px;margin:0 0 12px}
+    .step{display:none}
+    .step.active{display:block}
+    .actions{display:flex;gap:8px;margin-top:16px}
+    button{padding:10px 14px;border:0;border-radius:4px;background:#2b7cff;color:#fff;cursor:pointer}
+    button.secondary{background:#e0e0e0;color:#111}
+    label{display:block;margin:8px 0 4px}
+    input,select,textarea{width:100%;padding:8px;border:1px solid #ccc;border-radius:4px}
+    .summary{background:#fcfcfc;border:1px solid #eee;padding:12px;border-radius:4px}
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1 id="title">Pedido</h1>
+
+  <div id="step-1" class="step active">
+    <h2>1) Selecione um valor para nos ajudar</h2>
+    <div id="options"></div>
+    <div class="actions"><button id="to-step-2">Próximo</button></div>
+  </div>
+
+  <div id="step-2" class="step">
+    <h2>2) Endereço de entrega</h2>
+    <label for="name">Nome</label>
+    <input id="name">
+    <label for="phone">Telefone</label>
+    <input id="phone">
+    <label for="cep">CEP</label>
+    <input id="cep">
+    <label for="street">Endereço (rua, número, complemento)</label>
+    <input id="street">
+    <label for="city">Cidade</label>
+    <input id="city">
+    <label for="state">Estado</label>
+    <input id="state">
+    <div class="actions"><button class="secondary" id="back-to-1">Voltar</button><button id="to-step-3">Próximo</button></div>
+  </div>
+
+  <p style="margin-top:12px;font-size:13px;color:#666">Observação: ao clicar em "Finalizar e pagar" você será redirecionado para o checkout. Substitua a URL de checkout no código pela sua integração Magofy ou por um endpoint server-side que gere sessões seguras.</p>
+</div>
+
+<script>
+(function(){
+  function qs(name){
+    const u=new URL(location.href);
+    return u.searchParams.get(name);
+  }
+  const product = qs('product') || 'produto';
+  const title = document.getElementById('title');
+  title.textContent = 'Pedido — ' + decodeURIComponent(product.replace(/[-_]/g,' '));
+
+  // Example price options per product (you can customize)
+  const catalog = {
+    'calendario-2026': [ {label:'Calendário 1 un',price:5.00},{label:'Calendário Pacote 3',price:10.00} ],
+    'terco-dourado-o': [ {label:'Terço (un)',price:5.00},{label:'Terço (com caixa)',price:10.00} ],
+    'ima-romano-de-nsra-de-fatima': [ {label:'Ímã (un)',price:5.00} ],
+    'terco-lilas': [ {label:'Terço Lilás',price:5.00} ],
+    'terco-de-madeira': [ {label:'Terço de Madeira',price:5.00} ],
+    'detem-te-do-sagrado-coracao-de-jesus': [ {label:'Livro 1',price:10.00} ],
+    'chaveiro-nossa-senhora-das-gracas': [ {label:'Chaveiro',price:5.00} ],
+    'crucifixo-peitoral-o': [ {label:'Crucifixo',price:15.00} ],
+    'adesivo-do-oratorio': [ {label:'Adesivo 1',price:5.00} ],
+    'terco-sao-bento': [ {label:'Terço São Bento',price:5.00} ],
+    'poster-do-sagrado-coracao-de-jesus-2': [ {label:'Pôster A3',price:5.00} ],
+    'livro-por-fim-meu-imaculado-coracao-triunfara': [ {label:'Livro',price:15.00} ],
+    'poster-jesus-misericordioso': [ {label:'Pôster',price:5.00} ],
+    'santo-terco': [ {label:'Santo Terço',price:5.00} ],
+    'poster-do-imaculado-coracao-de-maria': [ {label:'Pôster',price:5.00} ],
+    'adesivo-para-vidro-do-carro': [ {label:'Adesivo',price:5.00} ],
+    'terco-azul': [ {label:'Terço Azul',price:5.00} ],
+    'adesivo-para-a-lataria-do-carro': [ {label:'Adesivo Lataria',price:5.00} ],
+    'doacao': [
+      {label:'Doação de R$ 5,00', price:5.00},
+      {label:'Doação de R$ 10,00', price:10.00},
+      {label:'Doação de R$ 15,00', price:15.00}
+    ]
+  };
+
+  const optionsEl = document.getElementById('options');
+  const opts = catalog[product] || catalog['doacao'];
+  if (qs('free') === 'true') {
+    opts.forEach(o => o.price = 0);
+  }
+  opts.forEach((o,idx)=>{
+    const id = 'opt-'+idx;
+    const div = document.createElement('div');
+    div.innerHTML = `<label><input type="radio" name="option" value="${idx}" ${idx===0? 'checked':''}> ${o.label} — R$ ${o.price.toFixed(2)}</label>`;
+    optionsEl.appendChild(div);
+  });
+
+  function showStep(n){
+    document.querySelectorAll('.step').forEach((el,i)=>{
+      el.classList.toggle('active', (i+1)===n);
+    });
+  }
+
+  document.getElementById('to-step-2').addEventListener('click',()=>{
+    showStep(2);
+  });
+  document.getElementById('back-to-1').addEventListener('click',()=>showStep(1));
+  document.getElementById('to-step-3').addEventListener('click',()=>{
+    const name = document.getElementById('name').value.trim();
+    const cep = document.getElementById('cep').value.trim();
+    if(!name || !cep){ alert('Preencha pelo menos nome e CEP.'); return; }
+    // prefill shipping calculation (could call API)
+    const shippingWrap = document.getElementById('shipping-options');
+    shippingWrap.innerHTML = '';
+    const cepNum = cep.replace(/\D/g,'');
+    const options = [
+      { id: 'sedex', label: 'Sedex (rápido)', price: 15.00 },
+      { id: 'pac', label: 'PAC (econômico)', price: 8.00 },
+      { id: 'retirada', label: 'Retirada local', price: 0.00 }
+    ];
+    options.forEach((s,idx)=>{
+      const div = document.createElement('div');
+      div.innerHTML = `<label><input type="radio" name="shipping" value="${idx}" ${idx===0? 'checked':''}> ${s.label} — R$ ${s.price.toFixed(2)}</label>`;
+      shippingWrap.appendChild(div);
+    });
+    showStep(3);
+  });
+  document.getElementById('back-to-2').addEventListener('click',()=>showStep(2));
+
+  document.getElementById('pay').addEventListener('click',()=>{
+    // build summary
+    const qty = 1; // Default quantity
+    const optIdx = parseInt((document.querySelector('input[name="option"]:checked')||{}).value||0,10);
+    const opt = opts[optIdx];
+    const shipIdx = parseInt((document.querySelector('input[name="shipping"]:checked')||{}).value||0,10);
+    const shipping = [{id:'sedex',price:15},{id:'pac',price:8},{id:'retirada',price:0}][shipIdx];
+    const name = document.getElementById('name').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const street = document.getElementById('street').value.trim();
+    const city = document.getElementById('city').value.trim();
+    const state = document.getElementById('state').value.trim();
+    const cep = document.getElementById('cep').value.trim();
+
+    const subtotal = opt.price * qty;
+    const total = subtotal + shipping.price;
+
+    const summary = document.getElementById('summary');
+    summary.innerHTML = `<strong>Produto:</strong> ${opt.label} <br>
+      <strong>Quantidade:</strong> ${qty} <br>
+      <strong>Subtotal:</strong> R$ ${subtotal.toFixed(2)} <br>
+      <strong>Frete:</strong> R$ ${shipping.price.toFixed(2)} (${shipping.id}) <br>
+      <strong>Total:</strong> R$ ${total.toFixed(2)} <hr>
+      <strong>Nome:</strong> ${name} <br>
+      <strong>Telefone:</strong> ${phone} <br>
+      <strong>Endereço:</strong> ${street}, ${city} - ${state} — CEP ${cep}
+    `;
+    // For demo, show summary instead of redirect
+    alert('Pedido confirmado! Em produção, redirecionaria para checkout.');
+  });
+})();
+</script>
+</body>
+</html>
